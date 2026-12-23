@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISO 27001 Compliance Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #1e293b;
+}
+
+header {
+  background: #142b4a;
+  color: white;
+  padding: 25px 8%;
+}
+
+header h1 { margin: 0 0 8px; }
+header p { color: #cbd5e1; margin: 0; }
+
+.container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #0000000b;
+}
+
+.card h3 {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 12px;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #174b7a;
+}
+
+.progress {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #15966c;
+  transition: width .3s;
+}
+
+h2 { margin-top: 30px; }
+
+.control {
+  background: white;
+  padding: 20px;
+  margin: 14px 0;
+  border-radius: 12px;
+  border-left: 5px solid #2563eb;
+}
+
+.control h3 { margin-top: 0; }
+
+.control p {
+  color: #64748b;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+select, input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+}
+
+button {
+  padding: 12px 18px;
+  background: #174b7a;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 8px 5px 8px 0;
+}
+
+button:hover { background: #2563a5; }
+
+.secondary { background: #475569; }
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ISO 27001 Compliance Dashboard</h1>
+  <p>Information Security Compliance & Gap Assessment Tool</p>
+</header>
+
+<div class="container">
+
+  <div class="summary">
+    <div class="card">
+      <h3>Total Controls</h3>
+      <div class="number" id="total">6</div>
+    </div>
+
+    <div class="card">
+      <h3>Compliant</h3>
+      <div class="number" id="compliant">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Non-Compliant</h3>
+      <div class="number" id="noncompliant">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Compliance Score</h3>
+      <div class="number" id="score">0%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Overall Compliance Progress</h3>
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+    <p id="progressText">Complete your checklist to view progress.</p>
+  </div>
+
+  <h2>Security Control Assessment</h2>
+  <p>Review each control and record its status and supporting evidence.</p>
+
+  <div id="checklist"></div>
+
+  <div class="card">
+    <h2>Assessment Report</h2>
+    <p id="report">Your assessment report will appear here.</p>
+    <button onclick="generateReport()">Generate Report</button>
+    <button class="secondary" onclick="window.print()">Download / Print Report</button>
+    <button class="secondary" onclick="resetAssessment()">Reset Assessment</button>
+  </div>
+
+</div>
+
+<footer>
+  Educational Portfolio Project | ISO 27001 Compliance Checklist
+</footer>
+
+<script>
+const controls = [
+  {
+    name: "Information Security Policy",
+    description: "Check whether the organization has an approved and documented information security policy.",
+    evidence: "Approved security policy document"
+  },
+  {
+    name: "Access Control",
+    description: "Check whether employee access is restricted according to job responsibilities.",
+    evidence: "Access review report"
+  },
+  {
+    name: "Asset Management",
+    description: "Check whether company information assets are identified and maintained in an inventory.",
+    evidence: "Asset inventory register"
+  },
+  {
+    name: "Employee Security Awareness",
+    description: "Check whether employees receive cybersecurity awareness training.",
+    evidence: "Training completion records"
+  },
+  {
+    name: "Incident Management",
+    description: "Check whether security incidents are reported and documented.",
+    evidence: "Incident response records"
+  },
+  {
+    name: "Backup and Recovery",
+    description: "Check whether important company data is backed up and restoration is tested.",
+    evidence: "Backup and recovery test report"
+  }
+];
+
+const checklist = document.getElementById("checklist");
+
+controls.forEach((control, index) => {
+  checklist.innerHTML += `
+    <div class="control">
+      <h3>${index + 1}. ${control.name}</h3>
+      <p>${control.description}</p>
+
+      <label>Compliance Status</label>
+      <select id="status${index}" onchange="updateDashboard()">
+        <option value="Pending">Select status</option>
+        <option value="Compliant">Compliant</option>
+        <option value="Non-Compliant">Non-Compliant</option>
+        <option value="Not Applicable">Not Applicable</option>
+      </select>
+
+      <label>Supporting Evidence</label>
+      <input id="evidence${index}"
+        placeholder="Example: ${control.evidence}">
+    </div>
+  `;
+});
+
+function updateDashboard() {
+  let compliant = 0;
+  let noncompliant = 0;
+  let assessed = 0;
+
+  controls.forEach((control, i) => {
+    let status = document.getElementById("status" + i).value;
+
+    if(status === "Compliant") compliant++;
+    if(status === "Non-Compliant") noncompliant++;
+    if(status !== "Pending") assessed++;
+  });
+
+  let applicable = compliant + noncompliant;
+  let score = applicable ? Math.round(compliant / applicable * 100) : 0;
+
+  document.getElementById("compliant").textContent = compliant;
+  document.getElementById("noncompliant").textContent = noncompliant;
+  document.getElementById("score").textContent = score + "%";
+
+  document.getElementById("progressBar").style.width =
+    (assessed / controls.length * 100) + "%";
+
+  document.getElementById("progressText").textContent =
+    assessed + " of " + controls.length + " controls assessed.";
+}
+
+function generateReport() {
+  let compliant = 0;
+  let gaps = [];
+  let pending = [];
+
+  controls.forEach((control, i) => {
+    let status = document.getElementById("status" + i).value;
+    let evidence = document.getElementById("evidence" + i).value.trim();
+
+    if(status === "Compliant") compliant++;
+
+    if(status === "Non-Compliant") {
+      gaps.push(control.name);
+    }
+
+    if(status === "Pending") {
+      pending.push(control.name);
+    }
+  });
+
+  let applicable = controls.length - pending.length -
+    controls.filter((c, i) =>
+      document.getElementById("status" + i).value === "Not Applicable"
+    ).length;
+
+  let score = applicable ?
+    Math.round(compliant / applicable * 100) : 0;
+
+  document.getElementById("report").innerHTML =
+    "<strong>Assessment Summary</strong><br><br>" +
+    "Total controls: " + controls.length + "<br>" +
+    "Compliant controls: " + compliant + "<br>" +
+    "Non-compliant controls: " + gaps.length + "<br>" +
+    "Pending controls: " + pending.length + "<br>" +
+    "Compliance score: " + score + "%<br><br>" +
+    "<strong>Identified Gaps:</strong><br>" +
+    (gaps.length ? gaps.join("<br>") : "No non-compliant controls recorded.") +
+    "<br><br><strong>Pending Assessments:</strong><br>" +
+    (pending.length ? pending.join("<br>") : "None");
+}
+
+function resetAssessment() {
+  if(!confirm("Reset all assessment entries?")) return;
+
+  controls.forEach((control, i) => {
+    document.getElementById("status" + i).value = "Pending";
+    document.getElementById("evidence" + i).value = "";
+  });
+
+  document.getElementById("report").textContent =
+    "Your assessment report will appear here.";
+
+  updateDashboard();
+}
+
+updateDashboard();
+</script>
+
+</body>
+</html>
